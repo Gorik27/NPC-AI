@@ -16,17 +16,20 @@ public class PatrolBehaviorTree : MonoBehaviour
 
     public void Enable()
     {
-        Awake();
+        Debug.Log("PBT enabled");
         this.enabled = true;
+        Awake();
     }
 
     public void Disable()
     {
+        Debug.Log("PBT disabled");
         this.enabled = false;
     }
 
     private void Awake()
     {
+        if (!this.enabled) return;
         behaviorTree = GetComponent<BehaviorTree>();
         if (behaviorTree == null)
         {
@@ -48,6 +51,7 @@ public class PatrolBehaviorTree : MonoBehaviour
 
     private void BuildBehaviorTree()
     {
+        if (!this.enabled) return;
         // Create the root selector
         rootSelector = gameObject.AddComponent<SelectorNode>();
 

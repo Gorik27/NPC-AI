@@ -20,6 +20,8 @@ public class DailyRoutine : MonoBehaviour
     private NPCBrain npcBrain;
     private Coroutine routineCoroutine;
     private int currentRoutineIndex = -1;
+    private PatrolBehaviorTree behaviorTree;
+    private bool in_b_tree = false; 
 
     private void Awake()
     {
@@ -29,7 +31,17 @@ public class DailyRoutine : MonoBehaviour
     public void StartRoutine()
     {
         if (!this.enabled) return;
-        if (routineCoroutine != null) StopCoroutine(routineCoroutine);
+        if (routineCoroutine != null) 
+        {
+            if (in_b_tree)
+            {
+                behaviorTree.Disable(); 
+                in_b_tree = false;
+                behaviorTree = null;
+                Debug.Log("Disable btree (from stop coroutine)");
+                }
+            StopCoroutine(routineCoroutine);
+        }
         routineCoroutine = StartCoroutine(ExecuteDailyRoutine());
     }
 
@@ -50,11 +62,13 @@ public class DailyRoutine : MonoBehaviour
                     break;
                 }
             }
+            
 
             // Execute activity if changed
             if (nextActivity != -1 && nextActivity != currentRoutineIndex)
             {
                 currentRoutineIndex = nextActivity;
+                Debug.Log($"Current activity (from DailyRutine): {dailyRoutine[currentRoutineIndex].activityName}");
                 ExecuteRoutineEntry(dailyRoutine[currentRoutineIndex]);
             }
 
@@ -65,13 +79,22 @@ public class DailyRoutine : MonoBehaviour
     private void ExecuteRoutineEntry(RoutineEntry entry)
     {
         if (!this.enabled) return;
+        if(in_b_tree)
+            {
+                behaviorTree.Disable(); 
+                in_b_tree = false;
+                behaviorTree = null;
+                Debug.Log("Disable btree (from start another routine)");
+            }
         npcBrain.MoveToLocation(entry.location.transform.position, () =>
         {
             // Start specific behavior when arrived
             if (!string.IsNullOrEmpty(entry.behaviorTreeId))
             {
-                PatrolBehaviorTree behaviorTree = GetComponent<PatrolBehaviorTree>();
+                behaviorTree = GetComponent<PatrolBehaviorTree>();
                 behaviorTree.Enable();
+                in_b_tree = true;
+                Debug.Log("Enable btree");
             }
         });
     }

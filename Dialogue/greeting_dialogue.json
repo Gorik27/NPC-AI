@@ -1,0 +1,32 @@
+{
+    "treeId": "villager_greeting",
+    "startNodeId": "greet_1",
+    "nodes": [
+        {
+            "nodeId": "greet_1",
+            "speakerId": "villager",
+            "dialogueText": "Good day, traveler! Lovely weather we're having.",
+            "conditions": [
+                {
+                    "conditionType": "global_var",
+                    "target": "time_of_day",
+                    "requiredValue": "day",
+                    "comparison": "Equals"
+                }
+            ],
+            "responses": [
+                {
+                    "responseText": "Indeed it is! How are you?",
+                    "nextNodeId": "response_1",
+                    "actions": [
+                        {
+                            "actionType": "set_npc_var",
+                            "target": "last_conversation_topic",
+                            "value": "weather"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
